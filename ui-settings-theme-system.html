@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Settings & Theme System</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 18px; }
+      .mono { font-size: 12px; color: var(--muted); }
+
+      .btn-row, .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .status.ok { color: var(--green); background: rgba(45, 108, 59, 0.11); }
+      .status.live { color: var(--teal); background: rgba(39, 104, 102, 0.11); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 320px minmax(760px, 1fr) 360px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .stack, .grid, .lane {
+        display: grid;
+        gap: 10px;
+      }
+
+      .theme-card, .rule-card, .layout-card, .drawer, .policy-card {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .theme-card strong, .rule-card strong, .layout-card strong, .drawer strong, .policy-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .theme-card p, .rule-card p, .layout-card p, .drawer p, .policy-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .preview {
+        height: 96px;
+        margin-top: 8px;
+        border-radius: 16px;
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        background: linear-gradient(145deg, rgba(255, 247, 238, 0.9), rgba(234, 223, 206, 0.95));
+      }
+
+      .preview.slate {
+        background: linear-gradient(145deg, rgba(224, 226, 230, 0.95), rgba(195, 199, 205, 0.95));
+      }
+
+      .preview.paper {
+        background: linear-gradient(145deg, rgba(250, 247, 240, 0.98), rgba(240, 235, 225, 0.98));
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Settings / Theme System</strong>
+          <div class="mono">这页不是普通设置堆栈，而是产品一致性中心。主题、字体、密度、布局节奏和交互规则都从这里收敛。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-editor-studio.html">编辑 / 预览</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="btn" href="ui-mobile-remote-access.html">移动 / 远程</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div class="chip-row">
+          <div class="chip">Theme Tokens</div>
+          <div class="chip">Font System</div>
+          <div class="chip">Spacing / Density</div>
+          <div class="chip">Page Grammar</div>
+          <div class="chip">Interaction Rules</div>
+        </div>
+        <div class="btn-row">
+          <div class="status.live">3 theme presets</div>
+          <div class="status.ok">layout grammar locked</div>
+          <button class="btn-accent">保存主题模板</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Theme Presets</p>
+          <div class="stack">
+            <div class="theme-card">
+              <strong>Warm Workbench</strong>
+              <p>当前默认主题。暖色、木质纸感、适合长时间协作与工具工作流。</p>
+              <div class="preview"></div>
+            </div>
+            <div class="theme-card">
+              <strong>Slate Ops</strong>
+              <p>更适合远程、告警、运维和审查类场景，但仍然遵守同一套布局和组件语法。</p>
+              <div class="preview slate"></div>
+            </div>
+            <div class="theme-card">
+              <strong>Paper Studio</strong>
+              <p>更适合文档、知识库和长文编辑，保留同一产品气质，不会像换了个软件。</p>
+              <div class="preview paper"></div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Product Grammar</p>
+          <div class="grid">
+            <div class="rule-card">
+              <strong>规则 1：一个能力，一个明确归宿</strong>
+              <p>多 Agent 去 Team Board，执行去 Workbench，深度编辑去 Studio，治理去各类 Center。不能一个能力到处都有一半入口。</p>
+            </div>
+            <div class="rule-card">
+              <strong>规则 2：借鉴，不复制</strong>
+              <p>我们借 AionUi 的可见协作、Cherry 的分层、Claude 的执行内核、Zed 的编辑器工作流，但全部要翻译成同一套视觉和导航语言。</p>
+            </div>
+            <div class="rule-card">
+              <strong>规则 3：页、抽屉、弹窗分工固定</strong>
+              <p>顶级能力用页面，轻量创建用抽屉，确认操作用弹窗。禁止把核心能力长期藏在抽屉或临时弹窗里。</p>
+            </div>
+            <div class="rule-card">
+              <strong>规则 4：线程是意图中心</strong>
+              <p>除 Team Board 外，所有复杂工作都应该能回到主线程。用户永远知道“当前主线是什么”，不会迷失在产品碎片里。</p>
+            </div>
+            <div class="rule-card">
+              <strong>规则 5：信息密度可调，但结构不变</strong>
+              <p>后期可以换主题、字体、间距和面板密度，但页面骨架和职责边界不能随意漂移，否则会重新产生拼凑感。</p>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Apply System Rules</p>
+          <div class="drawer">
+            <strong>主题与布局策略</strong>
+            <p>这块不是简单的颜色切换，而是把主题、字体和布局密度变成产品层能力，同时保证所有页面仍然属于同一系统。</p>
+
+            <div class="field">
+              <label>默认主题</label>
+              <div class="input">Warm Workbench</div>
+            </div>
+            <div class="field">
+              <label>默认字体</label>
+              <div class="input">IBM Plex Sans + IBM Plex Mono</div>
+            </div>
+            <div class="field">
+              <label>内容密度</label>
+              <div class="input">Comfortable / Panel-first</div>
+            </div>
+            <div class="field">
+              <label>导航规则</label>
+              <div class="input">Top-level pages stay fixed, no hidden capability branches</div>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="layout-card">
+              <strong>为什么这页能防止拼凑感</strong>
+              <p>因为拼凑产品最大的问题不是“功能多”，而是每个功能都带着自己的界面语言和交互习惯。这里就是统一收口的地方。</p>
+            </div>
+            <div class="policy-card">
+              <strong>后续约束</strong>
+              <p>新增页面必须先回答：它属于 Workbench、Board、Studio 还是 Center？如果答不出来，就说明结构还没想清楚。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

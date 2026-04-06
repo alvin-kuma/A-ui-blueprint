@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Editor Studio</title>
+    <style>
+      :root {
+        --bg: #f7f1e7;
+        --bg-deep: #e9ddca;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(76, 55, 32, 0.12);
+        --text: #231a11;
+        --muted: #706456;
+        --accent: #b75d36;
+        --accent-soft: rgba(183, 93, 54, 0.12);
+        --teal: #266766;
+        --shadow: 0 24px 52px rgba(48, 31, 14, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", "Cascadia Code", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(183, 93, 54, 0.15), transparent 26%),
+          radial-gradient(circle at bottom right, rgba(38, 103, 102, 0.11), transparent 24%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong {
+        font-size: 17px;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .btn-row, .tab-row, .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .tab, .chip {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .tab, .chip {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #ca6a3f, #a84c29);
+      }
+
+      .tab.active, .chip.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 290px minmax(580px, 1fr) 420px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .pane h2, .pane h3, .pane h4, .pane p {
+        margin: 0;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      .tree, .stack, .column {
+        display: grid;
+        gap: 10px;
+      }
+
+      .node, .note-card, .preview-card, .code-block, .diff-card {
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.92);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+      }
+
+      .node strong, .note-card strong, .preview-card strong, .diff-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .node span, .note-card span, .preview-card span, .diff-card span {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .code-block {
+        background: #f4ede2;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+
+      .preview-card {
+        min-height: 210px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>编辑 / 预览子页面</strong>
+          <div class="mono">从主线程进入，用于代码、文档、预览和修订对比，不替代线程，只服务线程。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">返回主线程</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <div class="chip active">Warm Theme</div>
+          <div class="chip">Font Switch Ready</div>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-automation-builder.html">自动化</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="btn-accent" href="ui-agent-control-center.html">查看 Agent 控制台</a>
+        </div>
+      </section>
+
+      <section class="panel toolbar">
+        <div class="tab-row">
+          <div class="tab active">编辑器</div>
+          <div class="tab">预览</div>
+          <div class="tab">修订对比</div>
+          <div class="tab">运行日志</div>
+        </div>
+        <div class="btn-row">
+          <div class="chip">当前文件：src/app-shell/main.tsx</div>
+          <div class="chip">调用 Agent：UI Agent</div>
+          <button class="btn">请求修订建议</button>
+          <button class="btn-accent">应用草案</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="pane">
+          <p class="eyebrow">Workspace Tree</p>
+          <div class="tree">
+            <div class="node">
+              <strong>src/app-shell</strong>
+              <span>工作台布局、页面容器、导航壳</span>
+            </div>
+            <div class="node">
+              <strong>src/features/thread</strong>
+              <span>消息流、会话摘要、上下文拼装</span>
+            </div>
+            <div class="node">
+              <strong>src/features/editor</strong>
+              <span>编辑器、预览、修订对比和回流主线程</span>
+            </div>
+            <div class="node">
+              <strong>artifacts/ui-round2</strong>
+              <span>页面稿、设计说明、确认截图</span>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Editor + Diff</p>
+          <div class="column">
+            <div class="code-block">function WorkbenchTabs() {
+  return (
+    &lt;Tabs defaultValue="thread"&gt;
+      &lt;TabsList&gt;
+        &lt;TabsTrigger value="thread"&gt;主线程&lt;/TabsTrigger&gt;
+        &lt;TabsTrigger value="studio"&gt;编辑 / 预览&lt;/TabsTrigger&gt;
+        &lt;TabsTrigger value="review"&gt;修订对比&lt;/TabsTrigger&gt;
+      &lt;/TabsList&gt;
+
+      &lt;TabsContent value="thread"&gt;
+        &lt;PrimaryThread /&gt;
+      &lt;/TabsContent&gt;
+
+      &lt;TabsContent value="studio"&gt;
+        &lt;EditorStudio /&gt;
+      &lt;/TabsContent&gt;
+    &lt;/Tabs&gt;
+  )
+}</div>
+
+            <div class="grid-2">
+              <div class="diff-card">
+                <strong>左侧 / 当前版本</strong>
+                <span>只有聊天主区域，编辑预览入口层级不清晰，子 Agent 创建埋在二级菜单中。</span>
+              </div>
+              <div class="diff-card">
+                <strong>右侧 / 新版本草案</strong>
+                <span>线程是主入口，但编辑/预览进入独立工作区子页面，任务树常驻，子 Agent 创建固定在抽屉。</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Preview + Notes</p>
+          <div class="stack">
+            <div class="preview-card">
+              <strong>实时预览</strong>
+              <span>这里展示组件预览、文档渲染、运行结果或者视频生成产物预览。主线程只看结论，细节在这个子页面处理。</span>
+            </div>
+            <div class="note-card">
+              <strong>Agent 建议</strong>
+              <span>UI Agent 建议把“会话沉淀知识”放在消息工具条和顶部标签页两处，保证高频场景不丢失入口。</span>
+            </div>
+            <div class="note-card">
+              <strong>回流主线程</strong>
+              <span>当前修改完成后，生成 diff 摘要、风险说明、预览链接，自动回写主线程，避免线程失真。</span>
+            </div>
+            <div class="note-card">
+              <strong>沉淀知识</strong>
+              <span>可选择把本次修改记录、设计 rationale、最终 diff 一起写入知识库。</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

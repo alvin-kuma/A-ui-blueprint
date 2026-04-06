@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Team Board</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e8ddca;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --blue: #2c5f98;
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", "Cascadia Code", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar,
+      .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong {
+        font-size: 18px;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .btn-row,
+      .chip-row,
+      .nav-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn,
+      .btn-accent,
+      .chip,
+      .mode,
+      .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn,
+      .chip,
+      .mode {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .mode.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .status.running {
+        color: var(--teal);
+        background: rgba(39, 104, 102, 0.11);
+      }
+
+      .status.ready {
+        color: var(--green);
+        background: rgba(45, 108, 59, 0.11);
+      }
+
+      .status.waiting {
+        color: var(--gold);
+        background: rgba(141, 106, 29, 0.12);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 320px minmax(920px, 1fr) 340px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+
+      .stack,
+      .board-stack,
+      .list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .brief,
+      .rule-card,
+      .summary-card,
+      .artifact-card,
+      .lane,
+      .action-card {
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .brief p,
+      .rule-card p,
+      .summary-card p,
+      .artifact-card p,
+      .lane p,
+      .action-card p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.62;
+      }
+
+      .brief strong,
+      .rule-card strong,
+      .summary-card strong,
+      .artifact-card strong,
+      .lane strong,
+      .action-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .board-shell {
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 12px;
+      }
+
+      .board-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .roster {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .roster-card {
+        border-radius: 18px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .roster-card strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+
+      .roster-card span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .lead-summary {
+        border-radius: 20px;
+        padding: 16px;
+        background: linear-gradient(145deg, rgba(188, 93, 54, 0.1), rgba(39, 104, 102, 0.08));
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .lead-summary p {
+        margin-top: 6px;
+        color: var(--muted);
+        line-height: 1.64;
+        font-size: 13px;
+      }
+
+      .lane-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(250px, 1fr));
+        gap: 12px;
+      }
+
+      .lane-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .log {
+        display: grid;
+        gap: 10px;
+      }
+
+      .message {
+        border-radius: 16px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .message strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+      }
+
+      .message p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .divider {
+        height: 1px;
+        margin: 10px 0;
+        background: rgba(79, 57, 31, 0.08);
+      }
+
+      .artifact-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .artifact {
+        border-radius: 16px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .artifact span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Team Board / 多 Agent 协作看板</strong>
+          <div class="mono">借 AionUi 的多 Agent 同屏协作感，但补上 Lead 汇总、知识沉淀、结果回流和后续工作区入口。</div>
+        </div>
+        <div class="nav-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-editor-studio.html">编辑 / 预览</a>
+          <a class="btn" href="ui-agent-control-center.html">Agent 控制台</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-automation-builder.html">自动化</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div>
+          <div class="chip-row">
+            <div class="mode active">Debate</div>
+            <div class="mode">Swarm</div>
+            <div class="mode">Review</div>
+            <div class="mode">Planning</div>
+          </div>
+          <div class="mono" style="margin-top: 8px;">当前场景：方案争论 + 最终仲裁 + 结论回流主线程</div>
+        </div>
+        <div class="btn-row">
+          <div class="chip">主问题：AionUi 是否是最好的多 Agent 客户端？</div>
+          <div class="status running">4 agents live</div>
+          <button class="btn-accent">合并到主线程</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Mission Brief</p>
+          <div class="stack">
+            <div class="brief">
+              <strong>本轮主任务</strong>
+              <p>让多个 Agent 在同一视图中并行工作，用户能观察观点分歧、执行进度、关键证据和 Team Lead 的裁决，不必来回切线程。</p>
+            </div>
+            <div class="rule-card">
+              <strong>借自 AionUi 的精华</strong>
+              <p>多个 Agent 平铺可见、角色清楚、并发输出直观，用户可以感知“团队正在协作”，不是只有一条主线程在独白。</p>
+            </div>
+            <div class="rule-card">
+              <strong>借自 Claude 的精华</strong>
+              <p>每个 Agent 都带状态、模型、任务边界和可回收结果，不只是聊天泡泡；最后必须能形成结构化结论和后续动作。</p>
+            </div>
+            <div class="rule-card">
+              <strong>借自 Cherry / Zed 的精华</strong>
+              <p>模型来源清楚、结果可沉淀知识、结论能回流工作区和线程，而不是只停留在“看起来热闹”的协作现场。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <div class="board-shell">
+            <div class="board-head">
+              <div>
+                <p class="eyebrow">Team Roster</p>
+                <h2>协作队列与角色分布</h2>
+              </div>
+              <div class="btn-row">
+                <button class="btn">新增成员</button>
+                <button class="btn">切换模板</button>
+                <button class="btn-accent">开始新回合</button>
+              </div>
+            </div>
+
+            <div class="roster">
+              <div class="roster-card">
+                <strong>Claude Code / Team Lead</strong>
+                <span>负责裁决、汇总、回写主线程</span>
+                <span class="mono">Claude 4.5 · full workspace</span>
+              </div>
+              <div class="roster-card">
+                <strong>正方 / 体验支持者</strong>
+                <span>论证 AionUi 的可见性和上手性</span>
+                <span class="mono">Sonnet 4.6 · review scope</span>
+              </div>
+              <div class="roster-card">
+                <strong>反方 / 产品批评者</strong>
+                <span>指出扩展性、纯粹性和执行速度问题</span>
+                <span class="mono">GPT-5.4 · critique scope</span>
+              </div>
+              <div class="roster-card">
+                <strong>审查 / 中立评委</strong>
+                <span>提炼证据，避免空话互喷</span>
+                <span class="mono">Codex · evidence scope</span>
+              </div>
+              <div class="roster-card">
+                <strong>Knowledge Agent</strong>
+                <span>把高价值结论沉淀到知识库</span>
+                <span class="mono">Gemini 2.5 · memory scope</span>
+              </div>
+            </div>
+
+            <div class="lead-summary">
+              <strong>Lead Summary / 仲裁摘要</strong>
+              <p>这块是对 AionUi 原始并排协作界面的升级点。除了并排看到每个 Agent 的输出外，用户还能始终看到 Team Lead 当前判断、已确认结论、争议点和下一步动作，避免多列聊天把重点冲散。</p>
+            </div>
+
+            <div class="lane-grid">
+              <section class="lane">
+                <div class="lane-head">
+                  <strong>Lead Lane</strong>
+                  <span class="status running">running</span>
+                </div>
+                <div class="log">
+                  <div class="message">
+                    <strong>任务定义</strong>
+                    <p>请正反双方给出可执行层面的论证，中立评委负责挑出空洞论点。最后由 Lead Agent 合并成产品判断。</p>
+                  </div>
+                  <div class="message">
+                    <strong>中途总结</strong>
+                    <p>正方强调“多 Agent 可见性”，反方指出“功能散、编排弱、速度慢、模型接入混乱”。这些将直接进入新产品设计约束。</p>
+                  </div>
+                  <div class="message">
+                    <strong>下一步</strong>
+                    <p>把“看板可见性”保留，把“主工作台缺失、知识入口弱、模型接入复杂”彻底重做。</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="lane">
+                <div class="lane-head">
+                  <strong>正方 Agent</strong>
+                  <span class="status ready">complete</span>
+                </div>
+                <div class="log">
+                  <div class="message">
+                    <strong>核心主张</strong>
+                    <p>AionUi 的最大优点不是能力最多，而是“团队在工作”这件事足够可见。普通用户第一次就能理解谁是 Lead、谁在执行、谁在汇总。</p>
+                  </div>
+                  <div class="message">
+                    <strong>保留建议</strong>
+                    <p>多 Agent 并排、角色标签、回合式协作、实时进展可视化，这些都应该保留到我们的 Team Board 里。</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="lane">
+                <div class="lane-head">
+                  <strong>反方 Agent</strong>
+                  <span class="status running">responding</span>
+                </div>
+                <div class="log">
+                  <div class="message">
+                    <strong>主要批评</strong>
+                    <p>仅仅多列聊天不等于高效协作。文件修改、工具执行、知识沉淀、远程自动化都不该被困在各自聊天框里。</p>
+                  </div>
+                  <div class="message">
+                    <strong>改造方向</strong>
+                    <p>多 Agent 看板必须能把结果发回主线程、工作区、知识库和任务队列，否则只是围观，不是生产。</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="lane">
+                <div class="lane-head">
+                  <strong>评审 / 知识 Agent</strong>
+                  <span class="status waiting">collecting</span>
+                </div>
+                <div class="log">
+                  <div class="message">
+                    <strong>证据过滤</strong>
+                    <p>已把 3 条高价值结论标记为“可沉淀知识”：Team Board 要有 Lead 汇总、要支持结构化合并、要支持知识回流。</p>
+                  </div>
+                  <div class="message">
+                    <strong>自动产物</strong>
+                    <p>本回合会生成 Board Summary、Decision Log、KB Draft 三类产物，并可直接发回主工作台。</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Board Outputs</p>
+          <div class="board-stack">
+            <div class="summary-card">
+              <strong>结论回流</strong>
+              <p>把最终裁决写回主线程，同时生成一个后续任务：由主工作台继续落 UI 结构，由 Knowledge Center 负责沉淀长期记忆。</p>
+            </div>
+            <div class="artifact-card">
+              <strong>结构化产物</strong>
+              <div class="artifact-list">
+                <div class="artifact">
+                  <strong>Board Summary.md</strong>
+                  <span>本轮争议点、结论、保留能力与删除能力。</span>
+                </div>
+                <div class="artifact">
+                  <strong>Decision Log.json</strong>
+                  <span>记录 Lead 裁决、证据来源、被否决方案与后续动作。</span>
+                </div>
+                <div class="artifact">
+                  <strong>KB Draft</strong>
+                  <span>把可复用结论写进知识库候选池，供审核后入库。</span>
+                </div>
+              </div>
+            </div>
+            <div class="action-card">
+              <strong>用户动作</strong>
+              <p>这个区域解决 AionUi 原图里“看完之后去哪儿”的问题。用户可以一键：</p>
+              <p>1. 合并到主线程</p>
+              <p>2. 发给编辑 / 预览页继续落地</p>
+              <p>3. 送入知识库和长期记忆</p>
+              <p>4. 生成下一轮 Team Board</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

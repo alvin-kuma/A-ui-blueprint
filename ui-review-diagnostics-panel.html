@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Review & Diagnostics Panel</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --red: #9b4737;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 18px; }
+      .mono { font-size: 12px; color: var(--muted); }
+
+      .btn-row, .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .status.ok { color: var(--green); background: rgba(45, 108, 59, 0.11); }
+      .status.warn { color: var(--gold); background: rgba(141, 106, 29, 0.12); }
+      .status.bad { color: var(--red); background: rgba(155, 71, 55, 0.12); }
+      .status.live { color: var(--teal); background: rgba(39, 104, 102, 0.11); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 340px minmax(760px, 1fr) 360px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .stack, .grid, .lane {
+        display: grid;
+        gap: 10px;
+      }
+
+      .card, .finding, .drawer, .summary-card {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .card strong, .finding strong, .drawer strong, .summary-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .card p, .finding p, .drawer p, .summary-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Review / Diagnostics Panel</strong>
+          <div class="mono">把代码审查、Provider 错误、远程故障、媒体渲染失败和知识提炼异常统一收口到一个“可诊断、可处理、可回流”的面板里。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-editor-studio.html">编辑 / 预览</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="btn" href="ui-mobile-remote-access.html">移动 / 远程</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div class="chip-row">
+          <div class="chip">Code Review</div>
+          <div class="chip">Provider Errors</div>
+          <div class="chip">Remote Incidents</div>
+          <div class="chip">Media Failures</div>
+          <div class="chip">Knowledge QA</div>
+        </div>
+        <div class="btn-row">
+          <div class="status.bad">3 blocking findings</div>
+          <div class="status.warn">5 warnings</div>
+          <div class="status.live">2 auto-fixes running</div>
+          <button class="btn-accent">创建审查任务</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Review Domains</p>
+          <div class="stack">
+            <div class="card">
+              <strong>代码与工作区</strong>
+              <p>来自 Editor Studio、主工作台和 Agent 产出的代码修改、diff 和任务结果，统一在这里收敛成可处理的 finding。</p>
+            </div>
+            <div class="card">
+              <strong>模型与 Provider</strong>
+              <p>模型健康、认证失效、速率限制和 provider 回退逻辑都能形成诊断记录，而不是只在某个页面一闪而过。</p>
+            </div>
+            <div class="card">
+              <strong>远程与自动化</strong>
+              <p>节点异常、保活失败、自动化重试和事故路由都进入同一诊断流，便于集中处理。</p>
+            </div>
+            <div class="card">
+              <strong>知识与媒体</strong>
+              <p>错误提炼、低质量知识条目、失败渲染、镜头缺素材这些都可归一成同一种 review 任务语言。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Active Findings</p>
+          <div class="grid">
+            <div class="finding">
+              <strong>[P1] Provider routing fallback broken</strong>
+              <p>Vertex JSON 认证过期后，Knowledge Agent 没有正确切回备用 provider，导致 3 个知识提炼任务失败。建议：修正 fallback policy，并重新执行提炼 job。</p>
+            </div>
+            <div class="finding">
+              <strong>[P1] Media render queue missing artifact writeback</strong>
+              <p>视频第 2 版渲染成功，但产物未进入 Artifact Store，也没有回写主线程。建议：把 Render Job 的 writeback 设为强制检查项。</p>
+            </div>
+            <div class="finding">
+              <strong>[P2] Team Board conclusion not saved to KB draft</strong>
+              <p>Lead Agent 已完成裁决，但 Knowledge draft 没有生成。建议：把 Board Summary -> KB Draft 的链路放入 Automation Builder。</p>
+            </div>
+            <div class="finding">
+              <strong>[P2] Remote node token nearing expiry</strong>
+              <p>`edge-proxy-sh` 48 小时内可能失效。建议：提前触发 re-auth 流程，并给 Infra Agent 创建 follow-up。</p>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Triage Action</p>
+          <div class="drawer">
+            <strong>创建诊断任务</strong>
+            <p>这页不是纯查看列表，而是统一的处理入口。任何 finding 都可以分配给 Agent、写入自动化或回流主线程。</p>
+
+            <div class="field">
+              <label>来源</label>
+              <div class="input">Media Generation Workspace / Render Job #481</div>
+            </div>
+            <div class="field">
+              <label>指派 Agent</label>
+              <div class="input">Infra Agent + Video Director</div>
+            </div>
+            <div class="field">
+              <label>处理模式</label>
+              <div class="input">Investigate -> Auto-fix -> Re-run -> Report back</div>
+            </div>
+            <div class="field">
+              <label>结果回流</label>
+              <div class="input">Main Thread + Automation Log + Knowledge Draft</div>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="summary-card">
+              <strong>为什么这页重要</strong>
+              <p>如果没有统一诊断页，产品后期会重新散掉。代码问题在一处、模型问题在一处、远程问题在一处、视频问题又在另一处，用户会越来越乱。</p>
+            </div>
+            <div class="summary-card">
+              <strong>统一语言</strong>
+              <p>这页把一切问题都翻译成 finding、severity、owner、action、writeback 五件事。这样产品再长大，也不会每条能力线都有自己的问题系统。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

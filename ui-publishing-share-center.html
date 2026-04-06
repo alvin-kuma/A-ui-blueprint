@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Publishing & Share Center</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --blue: #2c5f98;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 18px; }
+      .mono { font-size: 12px; color: var(--muted); }
+
+      .btn-row, .chip-row, .mode-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .mode, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip, .mode {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .mode.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .status.ok { color: var(--green); background: rgba(45, 108, 59, 0.11); }
+      .status.warn { color: var(--gold); background: rgba(141, 106, 29, 0.12); }
+      .status.live { color: var(--teal); background: rgba(39, 104, 102, 0.11); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 330px minmax(820px, 1fr) 360px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .stack, .grid, .lane, .list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .source-card, .package-card, .channel-card, .drawer, .policy-card, .history-card {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .source-card strong, .package-card strong, .channel-card strong, .drawer strong, .policy-card strong, .history-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .source-card p, .package-card p, .channel-card p, .drawer p, .policy-card p, .history-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Publishing / Share Center</strong>
+          <div class="mono">把线程结论、知识条目、报告、媒体产物和外部分享统一收口成同一套发布语法，避免每种产物各玩各的。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-editor-studio.html">编辑 / 预览</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-review-diagnostics-panel.html">审查 / 诊断</a>
+          <a class="btn" href="ui-mobile-remote-access.html">移动 / 远程</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div>
+          <div class="mode-row">
+            <div class="mode active">Publish Package</div>
+            <div class="mode">Quick Share</div>
+            <div class="mode">Approval</div>
+            <div class="mode">History</div>
+          </div>
+          <div class="mono" style="margin-top: 8px;">同一页同时支持正式发布包和快速分享，不需要每种结果都跳去不同页面导出。</div>
+        </div>
+        <div class="btn-row">
+          <div class="status.live">4 packages in review</div>
+          <div class="status.ok">12 shared artifacts healthy</div>
+          <div class="status.warn">2 links expiring soon</div>
+          <button class="btn-accent">创建发布包</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Source Assets</p>
+          <div class="stack">
+            <div class="source-card">
+              <strong>Main Thread Summary</strong>
+              <p>来自主线程的结论、计划、交付说明和执行摘要，适合生成周报、汇报包或客户说明。</p>
+            </div>
+            <div class="source-card">
+              <strong>Team Board Decision Log</strong>
+              <p>来自多 Agent 协作看板的裁决、争议点和最终结论，适合做审查报告和方案比选记录。</p>
+            </div>
+            <div class="source-card">
+              <strong>Knowledge Bundle</strong>
+              <p>可以把知识库中的某个集合、手册、精选条目打包导出，供团队、客户或下游系统使用。</p>
+            </div>
+            <div class="source-card">
+              <strong>Media Artifacts</strong>
+              <p>视频成片、镜头图、字幕稿、提示词版本和语音文件，都能进入统一发布流程，不再单独漂着。</p>
+            </div>
+            <div class="source-card">
+              <strong>Automation Reports</strong>
+              <p>日报、巡检、报错修复和远程状态报告也都可以作为发布源，不必再复制粘贴到别处。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Publish Packages</p>
+          <div class="grid">
+            <div class="package-card">
+              <strong>正式发布包不是“导出文件”</strong>
+              <p>这页解决的是统一出口问题。无论来源是线程、知识、视频还是自动化结果，最后都进入“发布包”模型：资产集合、受众、审批、渠道、权限、有效期。</p>
+            </div>
+            <div class="package-card">
+              <strong>Package 01 / 周度产品汇报</strong>
+              <p>包含主线程摘要、Team Board 裁决、诊断面板中的关键 finding 和下周计划。目标渠道：内部团队 + 管理层。</p>
+            </div>
+            <div class="package-card">
+              <strong>Package 02 / 客户可见媒体包</strong>
+              <p>包含成片视频、字幕稿、封面图和简化版说明。自动去掉内部 prompt、诊断日志和模型配置，避免敏感内容泄露。</p>
+            </div>
+            <div class="package-card">
+              <strong>Package 03 / Knowledge Snapshot</strong>
+              <p>把经过审核的知识条目和长期记忆摘要导出成可共享知识包，供新成员 onboarding 或跨团队复用。</p>
+            </div>
+            <div class="package-card">
+              <strong>Quick Share</strong>
+              <p>不是所有事情都要走审批。某个图片、某段音频、某个诊断报告可以直接临时分享，但仍然沿用同一套权限和过期规则。</p>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Share Controls</p>
+          <div class="drawer">
+            <strong>创建分享 / 发布</strong>
+            <p>正式发布和快速分享在同一语言下完成，区别只在审批强度和访问范围，不再用完全不同的交互。</p>
+
+            <div class="field">
+              <label>发布类型</label>
+              <div class="input">Formal Package / Quick Share</div>
+            </div>
+            <div class="field">
+              <label>来源组合</label>
+              <div class="input">Main Thread Summary + Media Artifact + Knowledge Notes</div>
+            </div>
+            <div class="field">
+              <label>访问对象</label>
+              <div class="input">Internal Team / Client / Public Link / Password Protected</div>
+            </div>
+            <div class="field">
+              <label>审批策略</label>
+              <div class="input">Lead Agent review -> Human approve -> Publish</div>
+            </div>
+            <div class="field">
+              <label>安全策略</label>
+              <div class="input">Auto redact internal prompts / expire in 7 days / watermark optional</div>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="channel-card">
+              <strong>统一出口的价值</strong>
+              <p>如果没有这页，主线程有一套导出、知识库有一套分享、视频又一套发布、报告再一套 PDF 输出，产品很快就会重新碎掉。</p>
+            </div>
+            <div class="policy-card">
+              <strong>发布规则</strong>
+              <p>任何对外输出都必须回答 3 件事：谁可见、有效多久、是否脱敏。这样后面扩展公开分享或企业协作时不会返工。</p>
+            </div>
+            <div class="history-card">
+              <strong>历史记录</strong>
+              <p>每个已发布内容都应可追踪来源、审批人、生成时间和是否被撤回。发布不是一次性动作，而是可治理资产。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

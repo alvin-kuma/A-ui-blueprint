@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Agent Control Center</title>
+    <style>
+      :root {
+        --bg: #f6efe4;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(76, 55, 32, 0.12);
+        --text: #231a11;
+        --muted: #6f6357;
+        --accent: #bc5d35;
+        --accent-soft: rgba(188, 93, 53, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --shadow: 0 24px 52px rgba(48, 31, 14, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", "Cascadia Code", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 53, 0.14), transparent 28%),
+          radial-gradient(circle at bottom right, rgba(39, 104, 102, 0.12), transparent 24%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 17px; }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .btn-row, .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #ca6b3f, #a94d29);
+      }
+
+      .status.running {
+        color: var(--teal);
+        background: rgba(39, 104, 102, 0.12);
+      }
+
+      .status.ready {
+        color: var(--green);
+        background: rgba(45, 108, 59, 0.12);
+      }
+
+      .status.waiting {
+        color: var(--gold);
+        background: rgba(141, 106, 29, 0.12);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr 380px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .grid, .stack, .lane, .rules {
+        display: grid;
+        gap: 10px;
+      }
+
+      .agent-card, .lane-card, .rule-card, .cred-card, .drawer {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+      }
+
+      .agent-card strong, .lane-card strong, .rule-card strong, .cred-card strong, .drawer strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .agent-card p, .lane-card p, .rule-card p, .cred-card p, .drawer p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(76, 55, 32, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Agent 控制台</strong>
+          <div class="mono">多 Agent 的创建、权限、默认模型、记忆范围、路由规则都在界面里完成，不再依赖隐藏配置文件。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">返回主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-editor-studio.html">编辑 / 预览页</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-automation-builder.html">自动化</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <button class="btn-accent">新建 Agent 模板</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <section class="pane">
+          <p class="eyebrow">Agent Pool</p>
+          <div class="grid">
+            <div class="agent-card">
+              <strong>Lead Agent / 总控编排</strong>
+              <div class="chip-row">
+                <span class="chip">Claude 4.5</span>
+                <span class="chip">workspace</span>
+                <span class="status running">running</span>
+              </div>
+              <p>负责主线程答复、拆解任务、调用子 Agent、收敛结果并决定是否写入长期记忆。</p>
+            </div>
+            <div class="agent-card">
+              <strong>UI Agent / 界面设计</strong>
+              <div class="chip-row">
+                <span class="chip">GPT-5.4</span>
+                <span class="chip">preview</span>
+                <span class="status ready">ready</span>
+              </div>
+              <p>专门处理界面结构、文案、组件和交互稿，可独立进入编辑 / 预览子页面。</p>
+            </div>
+            <div class="agent-card">
+              <strong>Knowledge Agent / 沉淀知识</strong>
+              <div class="chip-row">
+                <span class="chip">Gemini 2.5 Pro</span>
+                <span class="chip">vertex-json</span>
+                <span class="status running">running</span>
+              </div>
+              <p>提炼线程、错误修复记录、产物结论，生成知识条目、长期记忆候选和复盘摘要。</p>
+            </div>
+            <div class="agent-card">
+              <strong>Infra Agent / Provider & Auth</strong>
+              <div class="chip-row">
+                <span class="chip">OpenRouter</span>
+                <span class="chip">ak/sk</span>
+                <span class="status waiting">waiting</span>
+              </div>
+              <p>管理模型接入、OAuth、API Key、JSON 凭证、AK/SK、CLI 登录和路由能力检测。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane">
+          <p class="eyebrow">Routing + Memory Rules</p>
+          <div class="rules">
+            <div class="rule-card">
+              <strong>线程默认规则</strong>
+              <p>主线程永远由 Lead Agent 持有；一旦进入复杂任务，子 Agent 在独立 Run 中执行，最终以结构化结果回流主线程。</p>
+            </div>
+            <div class="rule-card">
+              <strong>记忆边界</strong>
+              <p>UI Agent 只能读线程摘要和项目知识，不写全局长期记忆；Knowledge Agent 可以写知识条目，但需要主 Agent 审核后入正式库。</p>
+            </div>
+            <div class="rule-card">
+              <strong>能力路由</strong>
+              <p>代码修订优先 Claude / GPT；知识提炼优先 Gemini；图像、视频、OCR、Speech 将来通过 Capability Router 自动分流。</p>
+            </div>
+            <div class="rule-card">
+              <strong>失败恢复</strong>
+              <p>任何子 Agent 超时或报错，都回写状态、保留 transcript、支持手动重试或自动切换 provider。</p>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="lane-card">
+              <strong>当前任务编排</strong>
+              <p>主线程收敛产品 UI，UI Agent 负责布局页，Knowledge Agent 负责提炼会话为知识库规则，Infra Agent 预留认证体系。</p>
+            </div>
+            <div class="lane-card">
+              <strong>未来扩展方向</strong>
+              <p>这里还会接入视频生成 Agent、自动化 Agent、错误修复 Agent、远程保活 Agent 和插件 Agent。</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="pane">
+          <p class="eyebrow">Create / Configure</p>
+          <div class="drawer">
+            <strong>新建 Agent 抽屉</strong>
+            <p>抽屉形式保留了你希望的轻量创建体验，适合从主线程或任务树中随时拉起。</p>
+
+            <div class="field">
+              <label>名称</label>
+              <div class="input">Video Director</div>
+            </div>
+            <div class="field">
+              <label>角色</label>
+              <div class="input">负责生成视频脚本、镜头规划、提交视频任务、回收产物和日志。</div>
+            </div>
+            <div class="field">
+              <label>认证与模型</label>
+              <div class="input">Runway OAuth / Kling API / Vertex JSON / Local ComfyUI</div>
+            </div>
+            <div class="field">
+              <label>记忆范围</label>
+              <div class="input">Thread + Workspace + Media Knowledge Base</div>
+            </div>
+            <div class="field">
+              <label>工具权限</label>
+              <div class="input">Media Upload, Prompt Builder, Video Queue, Artifact Writeback</div>
+            </div>
+          </div>
+
+          <div class="stack" style="margin-top: 14px;">
+            <div class="cred-card">
+              <strong>认证形式预留</strong>
+              <p>支持 OAuth 跳转、API Key、Vertex / Gemini JSON、AK/SK、自定义 Header、CLI 登录态，全部通过统一 Credential Broker 管理。</p>
+            </div>
+            <div class="cred-card">
+              <strong>模板化 Agent</strong>
+              <p>所有 Agent 都能另存为模板，方便团队复用，未来还可以挂到插件市场。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Mobile & Remote Access</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --red: #9b4737;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 18px; }
+      .mono { font-size: 12px; color: var(--muted); }
+
+      .btn-row, .chip-row, .mode-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .mode, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip, .mode {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .mode.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .status.ok { color: var(--green); background: rgba(45, 108, 59, 0.11); }
+      .status.warn { color: var(--gold); background: rgba(141, 106, 29, 0.12); }
+      .status.bad { color: var(--red); background: rgba(155, 71, 55, 0.12); }
+      .status.live { color: var(--teal); background: rgba(39, 104, 102, 0.11); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 340px minmax(760px, 1fr) 360px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .stack, .grid, .lane {
+        display: grid;
+        gap: 10px;
+      }
+
+      .surface-card, .screen-card, .rule-card, .drawer, .alert-card {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .surface-card strong, .screen-card strong, .rule-card strong, .drawer strong, .alert-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .surface-card p, .screen-card p, .rule-card p, .drawer p, .alert-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .phone-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .phone {
+        border-radius: 22px;
+        padding: 12px;
+        min-height: 170px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .phone strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .phone span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Mobile / Remote Access Surfaces</strong>
+          <div class="mono">不是把桌面产品缩成小屏，而是把远程查看、审批、告警、轻操作和结果确认做成一套清晰的移动访问表面。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-review-diagnostics-panel.html">审查 / 诊断</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div>
+          <div class="mode-row">
+            <div class="mode active">Alerts</div>
+            <div class="mode">Approvals</div>
+            <div class="mode">Remote Glance</div>
+            <div class="mode">Media Review</div>
+          </div>
+          <div class="mono" style="margin-top: 8px;">移动端只做“看、批、回、确认”，不硬塞完整编辑器和复杂工作流。</div>
+        </div>
+        <div class="btn-row">
+          <div class="status.bad">2 urgent alerts</div>
+          <div class="status.warn">4 pending approvals</div>
+          <div class="status.live">mobile relay online</div>
+          <button class="btn-accent">配置远程入口</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Surface Roles</p>
+          <div class="stack">
+            <div class="surface-card">
+              <strong>告警接收</strong>
+              <p>Provider 失效、远程节点异常、媒体渲染失败、自动化出错，都可以先到手机上提醒，不需要用户一直守在桌面前。</p>
+            </div>
+            <div class="surface-card">
+              <strong>轻审批</strong>
+              <p>适合审批知识提炼、发布包、自动修复建议和视频成片，不适合深度编辑和复杂配置。</p>
+            </div>
+            <div class="surface-card">
+              <strong>远程一眼看</strong>
+              <p>用户可以快速看到主线程状态、Team Board 是否结束、远程节点是否在线、队列是否堵住。</p>
+            </div>
+            <div class="surface-card">
+              <strong>结果确认</strong>
+              <p>媒体结果、诊断建议、知识条目和导出包都可以在手机上快速预览和确认，而不必完整回到桌面。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Mobile Surface Set</p>
+          <div class="grid">
+            <div class="screen-card">
+              <strong>移动端不是第二套产品</strong>
+              <p>这页的核心规则是“能力裁剪，不是功能复制”。桌面负责重型工作，移动端负责轻决策、轻确认、状态回看和紧急处理。</p>
+            </div>
+
+            <div class="phone-grid">
+              <div class="phone">
+                <strong>Alert Inbox</strong>
+                <span>把 provider、远程、媒体、自动化和 review 的关键告警统一到一个移动入口。</span>
+              </div>
+              <div class="phone">
+                <strong>Approval Card</strong>
+                <span>展示一条候选结论或产物，支持“通过 / 退回 / 指派 Agent / 稍后处理”。</span>
+              </div>
+              <div class="phone">
+                <strong>Media Check</strong>
+                <span>快速查看缩略视频、配音样本、封面图和渲染状态，适合外出时确认版本。</span>
+              </div>
+            </div>
+
+            <div class="rule-card">
+              <strong>与桌面协同</strong>
+              <p>移动端不拥有完整业务，只拥有桌面的延伸入口。所有动作最终都回流到主线程、任务、自动化、发布或诊断系统中。</p>
+            </div>
+            <div class="rule-card">
+              <strong>与远程中心协同</strong>
+              <p>Mobile Surface 不重复做节点管理，而是消费 `Remote / Keepalive Center` 的状态和策略，负责提醒和轻处理。</p>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Mobile Policy</p>
+          <div class="drawer">
+            <strong>移动访问策略</strong>
+            <p>让移动访问可用，但不失控。重点是权限边界、可操作范围、告警优先级和审批深度。</p>
+
+            <div class="field">
+              <label>允许操作</label>
+              <div class="input">View status / approve / reject / rerun / quick comment</div>
+            </div>
+            <div class="field">
+              <label>禁止操作</label>
+              <div class="input">Deep editing / provider config / bulk destructive actions</div>
+            </div>
+            <div class="field">
+              <label>认证方式</label>
+              <div class="input">Passwordless link / SSO / device trust / expiring session</div>
+            </div>
+            <div class="field">
+              <label>通知路由</label>
+              <div class="input">Urgent -> push + channel relay / normal -> inbox only</div>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="alert-card">
+              <strong>为什么这页很重要</strong>
+              <p>如果以后真的做远程访问，但没有“移动端只做什么、不做什么”的规则，产品很容易又长出半套不完整手机端，体验会很糟。</p>
+            </div>
+            <div class="alert-card">
+              <strong>设计边界</strong>
+              <p>手机端重点做轻入口、通知、审批、状态和结果确认。复杂创作、复杂配置、复杂编辑坚持留在桌面。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

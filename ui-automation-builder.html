@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Automation Builder</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc8;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar,
+      .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong {
+        font-size: 18px;
+      }
+
+      .mono {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .btn-row,
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn,
+      .btn-accent,
+      .chip,
+      .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn,
+      .chip {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .status.live {
+        color: var(--teal);
+        background: rgba(39, 104, 102, 0.11);
+      }
+
+      .status.ok {
+        color: var(--green);
+        background: rgba(45, 108, 59, 0.11);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr 340px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+
+      .grid,
+      .stack,
+      .lane {
+        display: grid;
+        gap: 10px;
+      }
+
+      .flow-card,
+      .job-card,
+      .status-card,
+      .drawer {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .flow-card strong,
+      .job-card strong,
+      .status-card strong,
+      .drawer strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .flow-card p,
+      .job-card p,
+      .status-card p,
+      .drawer p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Automation Builder / 自动化中心</strong>
+          <div class="mono">吸收 AionUi 在定时任务和长时运行上的长板，但把它升级成可视化工作流，不再只是一个 cron 列表。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div class="chip-row">
+          <div class="chip">定时任务</div>
+          <div class="chip">错误自动处理</div>
+          <div class="chip">保活 / 心跳</div>
+          <div class="chip">Webhook</div>
+          <div class="chip">Agent Workflow</div>
+        </div>
+        <div class="btn-row">
+          <div class="status live">5 automations active</div>
+          <div class="status ok">keepalive healthy</div>
+          <button class="btn-accent">新建自动化</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <section class="pane">
+          <p class="eyebrow">Automation Flows</p>
+          <div class="grid">
+            <div class="flow-card">
+              <strong>每日巡检</strong>
+              <p>每天 09:00 运行 Workspace Health Agent，检查任务堆积、Provider 失效、未处理报错，并把结果回写主线程和远程看板。</p>
+            </div>
+            <div class="flow-card">
+              <strong>报错自动修复链路</strong>
+              <p>触发器来自日志或 webhook。先由 Infra Agent 分类，再由 Code Agent 尝试修复，最后把结果沉淀到知识库。</p>
+            </div>
+            <div class="flow-card">
+              <strong>知识保鲜</strong>
+              <p>每周扫描最近高质量会话、Team Board 决议和设计产物，自动生成待审核的 KB Draft 和长期记忆候选。</p>
+            </div>
+            <div class="flow-card">
+              <strong>媒体流水线</strong>
+              <p>未来的视频生成也在这类编排里完成：脚本生成 -> 镜头拆解 -> 素材准备 -> 视频任务提交 -> 产物回收。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane">
+          <p class="eyebrow">Runtime Status</p>
+          <div class="lane">
+            <div class="job-card">
+              <strong>Automation 不是边缘能力</strong>
+              <p>这页的存在，是为了确保我们不会把自动化又塞回设置页或后台脚本。它是产品主能力，不是附属功能。</p>
+            </div>
+            <div class="job-card">
+              <strong>Agent 工作流化</strong>
+              <p>每个自动化都能调用 Agent、任务队列、工具执行、记忆沉淀和通知系统，而不是只发一条 prompt。</p>
+            </div>
+            <div class="job-card">
+              <strong>保活与远程前置</strong>
+              <p>这里先把 keepalive 和心跳放进自动化层，下一轮再单独扩展远程监控页。这样结构上已经预留好了。</p>
+            </div>
+            <div class="status-card">
+              <strong>近期运行</strong>
+              <p>AI 新闻晨报：成功 07:00</p>
+              <p>Workspace Health：成功 09:00</p>
+              <p>Provider Recheck：需要重新登录 Vertex</p>
+              <p>Error Auto Fix：1 个任务等待人工确认</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="pane">
+          <p class="eyebrow">Create Workflow</p>
+          <div class="drawer">
+            <strong>新建自动化</strong>
+            <p>让用户用界面就能搭出定时、事件和 Agent 编排，不逼着去写隐藏配置或脚本。</p>
+
+            <div class="field">
+              <label>名称</label>
+              <div class="input">Provider Health Recheck</div>
+            </div>
+            <div class="field">
+              <label>触发器</label>
+              <div class="input">Every day at 08:30</div>
+            </div>
+            <div class="field">
+              <label>工作流</label>
+              <div class="input">Check Credential -> Detect Failures -> Notify Lead Agent -> Create Remediation Task</div>
+            </div>
+            <div class="field">
+              <label>关联 Agent</label>
+              <div class="input">Infra Agent + Lead Agent</div>
+            </div>
+            <div class="field">
+              <label>失败策略</label>
+              <div class="input">Retry once -> downgrade provider -> alert user</div>
+            </div>
+          </div>
+
+          <div class="stack" style="margin-top: 14px;">
+            <div class="status-card">
+              <strong>为什么现在就设计</strong>
+              <p>因为你已经明确要定时任务、报错自动化、保活和远程。这个入口如果不提前占位，后面一定会被塞到很别扭的角落里。</p>
+            </div>
+            <div class="status-card">
+              <strong>下一步</strong>
+              <p>远程 / Keepalive Center 可以直接在这一页基础上继续展开，而不用重做信息架构。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

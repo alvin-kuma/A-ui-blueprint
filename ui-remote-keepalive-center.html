@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Remote & Keepalive Center</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --red: #9a4636;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 18px; }
+      .mono { font-size: 12px; color: var(--muted); }
+
+      .btn-row, .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .status.live { color: var(--teal); background: rgba(39, 104, 102, 0.11); }
+      .status.ok { color: var(--green); background: rgba(45, 108, 59, 0.11); }
+      .status.warn { color: var(--gold); background: rgba(141, 106, 29, 0.12); }
+      .status.bad { color: var(--red); background: rgba(154, 70, 54, 0.12); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 340px minmax(760px, 1fr) 360px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .stack, .grid, .lane {
+        display: grid;
+        gap: 10px;
+      }
+
+      .node-card, .timeline-card, .policy-card, .drawer, .health-card, .incident-card {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .node-card strong, .timeline-card strong, .policy-card strong, .drawer strong, .health-card strong, .incident-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .node-card p, .timeline-card p, .policy-card p, .drawer p, .health-card p, .incident-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Remote / Keepalive Center</strong>
+          <div class="mono">把远程执行、心跳保活、节点状态、自动重连和故障回流统一收口，避免以后东一块西一块。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-automation-builder.html">自动化</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="btn" href="ui-mobile-remote-access.html">移动 / 远程</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div class="chip-row">
+          <div class="chip">Remote Runner</div>
+          <div class="chip">Keepalive Policy</div>
+          <div class="chip">Heartbeat</div>
+          <div class="chip">Reconnect</div>
+          <div class="chip">Incident Routing</div>
+        </div>
+        <div class="btn-row">
+          <div class="status.live">7 nodes online</div>
+          <div class="status.warn">1 degraded</div>
+          <div class="status.bad">1 needs action</div>
+          <button class="btn-accent">新增远程节点</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Remote Targets</p>
+          <div class="stack">
+            <div class="node-card">
+              <strong>studio-linux-01</strong>
+              <div class="chip-row">
+                <span class="chip">Workspace Runner</span>
+                <span class="status.ok">healthy</span>
+              </div>
+              <p>负责长时构建、知识索引和批处理任务。Agent 可直接派发工作，不占本地桌面资源。</p>
+            </div>
+            <div class="node-card">
+              <strong>media-gpu-02</strong>
+              <div class="chip-row">
+                <span class="chip">Video Queue</span>
+                <span class="status.warn">warming</span>
+              </div>
+              <p>未来的视频生成与媒体预处理节点，专门隔离高负载任务，避免主工作区卡死。</p>
+            </div>
+            <div class="node-card">
+              <strong>edge-proxy-sh</strong>
+              <div class="chip-row">
+                <span class="chip">Remote Access</span>
+                <span class="status.bad">token expired</span>
+              </div>
+              <p>负责外网访问和移动端回传。这里能直接看到失效状态，而不是让用户莫名其妙连不上。</p>
+            </div>
+            <div class="node-card">
+              <strong>office-bot</strong>
+              <div class="chip-row">
+                <span class="chip">Automation Relay</span>
+                <span class="status.ok">healthy</span>
+              </div>
+              <p>定时任务、通知和第三方渠道消息从这里发出，可与自动化中心联动。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Heartbeat Timeline</p>
+          <div class="grid">
+            <div class="timeline-card">
+              <strong>远程不是设置页里的附庸</strong>
+              <p>这页的定位是“实时运营面板”，不是简单的连接配置。用户在这里看在线状态、保活策略、自动重连和正在远程跑的任务。</p>
+            </div>
+            <div class="timeline-card">
+              <strong>最近事件</strong>
+              <p>09:18 `studio-linux-01` 完成索引任务并把结果送入知识库。</p>
+              <p>09:22 `media-gpu-02` 热启动完成，Video Agent 可提交任务。</p>
+              <p>09:24 `edge-proxy-sh` token 过期，系统已创建修复任务并提醒 Infra Agent。</p>
+            </div>
+            <div class="timeline-card">
+              <strong>借鉴收口</strong>
+              <p>借 AionUi 的“远程和值守 ambition”，借 Zed 的“远程工作区”心智，但不做成技术人才能看懂的后台页面，而是直接和任务、Agent、自动化连起来。</p>
+            </div>
+            <div class="timeline-card">
+              <strong>规则</strong>
+              <p>远程节点一旦失效，必须能落到具体动作：重试、切换节点、降级 provider、创建修复任务、通知主线程。不能只显示一排红灯。</p>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Keepalive Policy</p>
+          <div class="drawer">
+            <strong>保活策略</strong>
+            <p>把 keepalive 做成一等配置对象，而不是每个子系统偷偷自带一套。这样后期扩展远程访问和视频队列时不会乱。</p>
+
+            <div class="field">
+              <label>适用目标</label>
+              <div class="input">media-gpu-02 / edge-proxy-sh</div>
+            </div>
+            <div class="field">
+              <label>心跳间隔</label>
+              <div class="input">Every 90 seconds</div>
+            </div>
+            <div class="field">
+              <label>失联处理</label>
+              <div class="input">Retry 3x -> switch standby -> notify Lead Agent</div>
+            </div>
+            <div class="field">
+              <label>关联自动化</label>
+              <div class="input">Keepalive Watcher / Incident Router</div>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="health-card">
+              <strong>为什么现在就要设计</strong>
+              <p>因为你已经明确要远程访问、保活和自动化。如果 UI 不提前留出治理层，后面这些能力一定会变成分散的半成品。</p>
+            </div>
+            <div class="incident-card">
+              <strong>故障处理出口</strong>
+              <p>任何远程异常都必须有固定出口：Automation、主线程、Team Board、Knowledge Center 至少命中一个，不能就地失踪。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

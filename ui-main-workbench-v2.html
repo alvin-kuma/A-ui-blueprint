@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Main Workbench V2</title>
+    <style>
+      :root {
+        --bg: #f6efe4;
+        --bg-deep: #eadfcd;
+        --panel: rgba(255, 251, 245, 0.88);
+        --panel-strong: rgba(255, 251, 245, 0.96);
+        --line: rgba(80, 58, 33, 0.12);
+        --text: #241b12;
+        --muted: #706456;
+        --accent: #bc5e36;
+        --accent-soft: rgba(188, 94, 54, 0.12);
+        --teal: #256866;
+        --green: #2c6b3a;
+        --gold: #8f6b1d;
+        --blue: #2a5c95;
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", "Cascadia Code", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 94, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(37, 104, 102, 0.12), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-columns: 82px 320px minmax(820px, 1fr) 390px;
+        gap: 14px;
+      }
+
+      .rail, .sidebar, .main, .aside, .drawer {
+        backdrop-filter: blur(18px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+
+      .rail {
+        border-radius: 30px;
+        padding: 14px 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .logo {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 14px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        color: #fff8f2;
+        font-weight: 800;
+        font-size: 21px;
+        background: linear-gradient(145deg, #d06f42, #8f4122);
+      }
+
+      .nav-group { display: grid; gap: 10px; }
+
+      .nav-btn {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 20px;
+        background: rgba(255, 255, 255, 0.56);
+      }
+
+      .nav-btn.active {
+        color: var(--accent);
+        border: 1px solid rgba(188, 94, 54, 0.14);
+        background: var(--accent-soft);
+      }
+
+      .rail-note {
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .sidebar, .main, .aside {
+        border-radius: var(--radius-xl);
+        padding: 18px;
+      }
+
+      .sidebar, .aside {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+
+      .card {
+        background: var(--panel-strong);
+        border: 1px solid rgba(80, 58, 33, 0.08);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h1, h2, h3, h4, p { margin: 0; }
+
+      .workspace-title {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+
+      .subline, .mono {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .mono { font-family: var(--font-mono); }
+      .chip-row, .btn-row, .tab-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .chip, .theme-chip, .status-chip, .tiny-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .chip {
+        background: rgba(37, 104, 102, 0.1);
+        color: var(--teal);
+      }
+
+      .theme-chip, .tiny-chip {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(80, 58, 33, 0.08);
+      }
+
+      .theme-chip.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-color: rgba(188, 94, 54, 0.14);
+      }
+
+      .status-chip.running {
+        color: var(--teal);
+        background: rgba(37, 104, 102, 0.1);
+      }
+
+      .status-chip.waiting {
+        color: var(--gold);
+        background: rgba(143, 107, 29, 0.12);
+      }
+
+      .status-chip.done {
+        color: var(--green);
+        background: rgba(44, 107, 58, 0.12);
+      }
+
+      .section-head, .topbar, .thread-head, .task-head, .drawer-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .section-head { margin-bottom: 10px; }
+
+      .section-head h3, .thread-head h2, .task-head h2 {
+        font-size: 15px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .stat {
+        border-radius: 14px;
+        padding: 12px;
+        background: rgba(244, 239, 231, 0.92);
+      }
+
+      .stat small { display: block; color: var(--muted); }
+      .stat strong { display: block; margin-top: 4px; font-size: 22px; }
+
+      .list { display: grid; gap: 10px; }
+
+      .list-item {
+        display: grid;
+        gap: 4px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(80, 58, 33, 0.08);
+      }
+
+      .list-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .list-item strong { font-size: 13px; }
+      .list-item span { color: var(--muted); font-size: 12px; }
+      .list-item a { color: var(--blue); }
+
+      .tree { display: grid; gap: 10px; }
+
+      .tree-node {
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(250, 245, 237, 0.96);
+        border: 1px solid rgba(80, 58, 33, 0.08);
+      }
+
+      .tree-node.child {
+        margin-left: 18px;
+        background: rgba(255, 252, 247, 0.96);
+      }
+
+      .tree-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .tree-title strong { font-size: 14px; }
+
+      .tree-node p {
+        margin-top: 8px;
+        color: var(--muted);
+        line-height: 1.55;
+        font-size: 13px;
+      }
+
+      .main {
+        display: grid;
+        grid-template-rows: auto auto auto 1fr auto;
+        gap: 14px;
+      }
+
+      .topbar .left {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .topbar strong { font-size: 15px; }
+
+      .btn, .btn-accent {
+        border: none;
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn {
+        background: rgba(255, 255, 255, 0.74);
+        color: var(--text);
+      }
+
+      .btn-accent {
+        background: linear-gradient(145deg, #cb6a3e, #a54a28);
+        color: #fff8f2;
+      }
+
+      .tab-row {
+        padding: 4px;
+        border-radius: 18px;
+        background: rgba(244, 239, 231, 0.92);
+      }
+
+      .tab {
+        padding: 10px 14px;
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .tab.active {
+        color: var(--accent);
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 10px 24px rgba(49, 31, 15, 0.07);
+      }
+
+      .thread-card, .composer, .context-strip {
+        background: var(--panel-strong);
+        border: 1px solid rgba(80, 58, 33, 0.08);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+      }
+
+      .context-strip {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 10px;
+      }
+
+      .context-box {
+        border-radius: 16px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.88);
+      }
+
+      .context-box h4 {
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+
+      .context-box p {
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 12px;
+      }
+
+      .thread-card {
+        display: grid;
+        gap: 14px;
+      }
+
+      .message {
+        display: grid;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(246, 240, 231, 0.84);
+      }
+
+      .message.user { background: rgba(37, 104, 102, 0.08); }
+      .message.assistant { background: rgba(188, 94, 54, 0.08); }
+
+      .message.system {
+        border: 1px dashed rgba(80, 58, 33, 0.12);
+        background: rgba(255, 255, 255, 0.62);
+      }
+
+      .message-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .message-head strong { font-size: 13px; }
+
+      .message p {
+        line-height: 1.68;
+        font-size: 14px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .composer textarea {
+        width: 100%;
+        min-height: 126px;
+        border: none;
+        resize: none;
+        outline: none;
+        border-radius: 18px;
+        padding: 16px;
+        background: rgba(246, 240, 231, 0.92);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .composer-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .task-panel {
+        background: linear-gradient(180deg, rgba(255, 251, 245, 0.96), rgba(247, 241, 233, 0.98));
+      }
+
+      .lane, .agent-grid { display: grid; gap: 10px; }
+
+      .lane-card, .agent-card {
+        border-radius: 18px;
+        padding: 14px;
+        background: rgba(248, 242, 234, 0.96);
+        border: 1px solid rgba(80, 58, 33, 0.08);
+      }
+
+      .lane-card strong, .agent-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .lane-card p, .agent-card p {
+        color: var(--muted);
+        line-height: 1.58;
+        font-size: 12px;
+      }
+
+      .drawer {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        width: 360px;
+        padding: 18px;
+        border-radius: 26px;
+        background: rgba(255, 250, 244, 0.95);
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input, .select, .checklist {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(246, 240, 231, 0.96);
+        border: 1px solid rgba(80, 58, 33, 0.08);
+        font-size: 13px;
+      }
+
+      .checklist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .drawer-actions {
+        margin-top: 16px;
+        display: flex;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <div>
+          <div class="logo">AW</div>
+          <div class="nav-group">
+            <div class="nav-btn active">◎</div>
+            <div class="nav-btn">⌘</div>
+            <div class="nav-btn">▣</div>
+            <div class="nav-btn">◫</div>
+            <div class="nav-btn">◌</div>
+            <div class="nav-btn">⚙</div>
+          </div>
+        </div>
+        <div class="rail-note">
+          Main Workbench
+          <br />
+          Thread First
+        </div>
+      </aside>
+
+      <aside class="sidebar">
+        <section class="card">
+          <p class="eyebrow">Workspace Overview</p>
+          <h1 class="workspace-title">Aster Hub / 核心工作区</h1>
+          <p class="subline">主线程优先，但编辑预览、修订对比、知识沉淀都作为线程内子页面出现。</p>
+          <p class="mono">W:\home\ewanalv\self\aster-hub</p>
+          <div class="stats">
+            <div class="stat"><small>Active Agents</small><strong>4</strong></div>
+            <div class="stat"><small>Open Tasks</small><strong>12</strong></div>
+            <div class="stat"><small>Artifacts</small><strong>31</strong></div>
+            <div class="stat"><small>KB Entries</small><strong>208</strong></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>当前上下文</h3>
+            <span class="mono">live</span>
+          </div>
+          <div class="chip-row">
+            <div class="chip">主线程 / 产品架构</div>
+            <div class="chip">工作区写权限</div>
+            <div class="chip">自动摘要开启</div>
+            <div class="chip">会话可沉淀知识</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>工作区焦点</h3>
+            <span>文件、产物、记忆</span>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <strong>src/app-shell</strong>
+              <span>主工作台布局和线程容器</span>
+            </div>
+            <div class="list-item">
+              <strong>artifacts/ui-round2</strong>
+              <span>本轮设计稿、流程图、确认结论</span>
+            </div>
+            <div class="list-item">
+              <strong>memory/session-design</strong>
+              <span>最近 6 条对话被标记为可提炼知识</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>快速入口</h3>
+            <span>子页面</span>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <strong><a href="ui-team-board.html">Team Board 协作看板</a></strong>
+              <span>多 Agent 同屏协作、辩论、审查和仲裁，再把结论回流到主线程</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-editor-studio.html">编辑 / 预览分屏</a></strong>
+              <span>从主线程跳入文件编辑、预览、修订对比</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-agent-control-center.html">Agent 控制台</a></strong>
+              <span>创建 Agent、授权工具、分配默认模型与职责</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-provider-credentials.html">模型 / 认证中心</a></strong>
+              <span>统一管理 OAuth、API Key、JSON、AK/SK 和本地模型接入</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-memory-knowledge-center.html">记忆 / 知识中心</a></strong>
+              <span>把当前线程片段提炼到项目知识库与长期记忆，并治理所有记忆层</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-automation-builder.html">自动化中心</a></strong>
+              <span>定时任务、错误自动化、保活和 Agent 工作流的可视化入口</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-remote-keepalive-center.html">远程 / 保活中心</a></strong>
+              <span>管理远程节点、心跳、故障恢复与外部访问状态</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-settings-theme-system.html">主题 / 设置系统</a></strong>
+              <span>统一主题、字体、密度、布局和产品级规则，避免拼凑感</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-media-generation-workspace.html">媒体 / 视频工作台</a></strong>
+              <span>脚本、分镜、生成队列、GPU 节点和产物回流的一体化工作区</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-review-diagnostics-panel.html">审查 / 诊断面板</a></strong>
+              <span>代码、模型、远程、媒体和知识问题的统一审查与处理中心</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-publishing-share-center.html">发布 / 分享中心</a></strong>
+              <span>线程、知识、报告和媒体产物的统一发布出口与分享策略</span>
+            </div>
+            <div class="list-item">
+              <strong><a href="ui-mobile-remote-access.html">移动 / 远程访问</a></strong>
+              <span>远程查看、审批、告警和轻操作的移动入口，不复制完整桌面功能</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="topbar">
+          <div class="left">
+            <strong>主工作台 / Thread First</strong>
+            <span class="mono">Run #2061 · Project Memory Attached</span>
+          </div>
+          <div class="btn-row">
+            <div class="theme-chip active">Warm</div>
+            <div class="theme-chip">Slate</div>
+            <div class="theme-chip">Paper</div>
+            <div class="theme-chip active">IBM Plex Sans</div>
+            <div class="theme-chip">Source Han Sans</div>
+          </div>
+        </section>
+
+        <section class="tab-row">
+          <a class="tab active" href="ui-main-workbench-v2.html">主线程</a>
+          <a class="tab" href="ui-team-board.html">Team Board</a>
+          <a class="tab" href="ui-editor-studio.html">编辑 / 预览</a>
+          <a class="tab" href="ui-editor-studio.html">修订对比</a>
+          <a class="tab" href="ui-agent-control-center.html">Agent 控制台</a>
+          <a class="tab" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="tab" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="tab" href="ui-automation-builder.html">自动化</a>
+          <a class="tab" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="tab" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="tab" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="tab" href="ui-review-diagnostics-panel.html">审查 / 诊断</a>
+          <a class="tab" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="tab" href="ui-mobile-remote-access.html">移动 / 远程</a>
+        </section>
+
+        <section class="context-strip">
+          <div class="context-box">
+            <h4>当前执行目标</h4>
+            <p>围绕新产品的核心工作台收敛 UI 信息架构，并让线程、任务树、子 Agent、工作区编辑入口保持同一叙事。</p>
+          </div>
+          <div class="context-box">
+            <h4>记忆状态</h4>
+            <p>本线程已生成压缩摘要。用户偏好、产品约束、布局决策同步到长期记忆候选池。</p>
+          </div>
+          <div class="context-box">
+            <h4>下一步动作</h4>
+            <p>确认分屏子页面与 Agent 控制台，再扩展知识库页、认证页、自动化页。</p>
+          </div>
+        </section>
+
+        <section class="thread-card">
+          <div class="thread-head">
+            <div>
+              <p class="eyebrow">Primary Thread</p>
+              <h2>产品与架构协作线程</h2>
+            </div>
+            <div class="btn-row">
+              <button class="btn">提炼为记忆</button>
+              <button class="btn">转知识条目</button>
+              <button class="btn-accent">创建子 Agent</button>
+            </div>
+          </div>
+
+          <article class="message user">
+            <div class="message-head">
+              <strong>User / 主指令</strong>
+              <span class="mono">09:18</span>
+            </div>
+            <p>我要做一个像 AionUi 那样但更纯粹、更灵活的 AI 工作台，线程优先，但编辑器和预览也要成为可进入的子页面，多 Agent 必须能在界面里操作。</p>
+            <div class="toolbar">
+              <span class="tiny-chip">workspace-first</span>
+              <span class="tiny-chip">subagent-ui</span>
+              <span class="tiny-chip">memory-layered</span>
+            </div>
+          </article>
+
+          <article class="message assistant">
+            <div class="message-head">
+              <strong>Lead Agent / 架构设计</strong>
+              <span class="mono">09:22</span>
+            </div>
+            <p>当前方案已经把主线程放在中心，把编辑/预览改成线程里的子页面，并且把右侧任务树抬高成默认可见的主结构。之后每个子 Agent 都能通过抽屉直接创建，不再隐藏在配置文件后面。</p>
+            <div class="toolbar">
+              <span class="status-chip running">Thread Active</span>
+              <span class="status-chip waiting">2 items pending review</span>
+            </div>
+          </article>
+
+          <article class="message system">
+            <div class="message-head">
+              <strong>System / 运行状态</strong>
+              <span class="mono">09:24</span>
+            </div>
+            <p>子 Agent 任务树已展开。编辑/预览子页面、Agent 控制台已被注册到本轮设计导航。最近 6 条对话可一键提炼到项目知识库。</p>
+          </article>
+        </section>
+
+        <section class="composer">
+          <p class="eyebrow">Composer</p>
+          <textarea>继续把这个产品的认证体系、知识库页面、自动化页面一起设计出来，保持线程优先，但让复杂能力都能顺着工作流展开。</textarea>
+          <div class="composer-foot">
+            <div class="btn-row">
+              <button class="btn">附加文件</button>
+              <button class="btn">插入任务</button>
+              <button class="btn">指定 Agent</button>
+              <button class="btn">会话沉淀知识</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn">仅主 Agent</button>
+              <button class="btn-accent">发送并编排</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="aside">
+        <section class="card task-panel">
+          <div class="task-head">
+            <div>
+              <p class="eyebrow">Task Tree</p>
+              <h2>任务树 / 默认展开</h2>
+            </div>
+            <span class="mono">3 active · 1 waiting</span>
+          </div>
+          <div class="tree">
+            <div class="tree-node">
+              <div class="tree-title">
+                <strong>Lead Agent · 收敛主界面结构</strong>
+                <span class="status-chip running">running</span>
+              </div>
+              <p>负责工作台总布局、主题入口、线程视角与子页面切换。</p>
+            </div>
+            <div class="tree-node child">
+              <div class="tree-title">
+                <strong>UI Agent · 设计编辑/预览分屏</strong>
+                <span class="status-chip done">done</span>
+              </div>
+              <p>输出文件树、代码编辑器、预览面板、修订对比与回流主线程入口。</p>
+            </div>
+            <div class="tree-node child">
+              <div class="tree-title">
+                <strong>Ops Agent · 规划知识沉淀动作</strong>
+                <span class="status-chip running">running</span>
+              </div>
+              <p>把当前线程摘要、关键决策和复用片段转成 KB 条目候选。</p>
+            </div>
+            <div class="tree-node child">
+              <div class="tree-title">
+                <strong>Infra Agent · 预留认证与模型网关</strong>
+                <span class="status-chip waiting">waiting</span>
+              </div>
+              <p>为 OAuth、API Key、JSON 凭证、AK/SK、CLI 登录预留统一入口。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>活动中的 Agent</h3>
+            <span>可直接调度</span>
+          </div>
+          <div class="agent-grid">
+            <div class="agent-card">
+              <strong>Lead Agent / 产品编排</strong>
+              <div class="chip-row">
+                <span class="chip">Claude 4.5</span>
+                <span class="chip">workspace</span>
+              </div>
+              <p>主线程答复、调度子 Agent、汇总结果、决定是否写入长期记忆。</p>
+            </div>
+            <div class="agent-card">
+              <strong>UI Agent / 界面与交互</strong>
+              <div class="chip-row">
+                <span class="chip">GPT-5.4</span>
+                <span class="chip">preview</span>
+              </div>
+              <p>负责页面结构、文案、视觉语言、移动布局与组件规则。</p>
+            </div>
+            <div class="agent-card">
+              <strong>Knowledge Agent / 沉淀知识</strong>
+              <div class="chip-row">
+                <span class="chip">Gemini 2.5</span>
+                <span class="chip">ingestion</span>
+              </div>
+              <p>从线程、产物、日志中提炼项目知识条目与长期记忆。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h3>审查与回流</h3>
+            <span>review</span>
+          </div>
+          <div class="lane">
+            <div class="lane-card">
+              <strong>界面确认待办</strong>
+              <p>确认编辑/预览是否进入独立工作区子页面，以及知识沉淀入口默认放在消息区还是工具条。</p>
+            </div>
+            <div class="lane-card">
+              <strong>记忆回流候选</strong>
+              <p>“线程优先但编辑器/预览为子页面”、“右侧任务树默认展开”、“暖色主题但支持换肤换字” 已加入候选。</p>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">Create Sub Agent</p>
+          <h3>新建子 Agent</h3>
+        </div>
+        <span class="status-chip running">drawer</span>
+      </div>
+      <div class="field">
+        <label>名称</label>
+        <div class="input">Knowledge Distiller</div>
+      </div>
+      <div class="field">
+        <label>职责</label>
+        <div class="select">提炼会话、产物和错误修复记录，生成知识条目与长期记忆候选。</div>
+      </div>
+      <div class="field">
+        <label>默认模型</label>
+        <div class="select">Gemini 2.5 Pro / Vertex JSON</div>
+      </div>
+      <div class="field">
+        <label>工具权限</label>
+        <div class="checklist">
+          <span class="tiny-chip">Read Files</span>
+          <span class="tiny-chip">Search</span>
+          <span class="tiny-chip">Embed</span>
+          <span class="tiny-chip">Write KB Draft</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>记忆范围</label>
+        <div class="select">Thread + Workspace + Shared Knowledge</div>
+      </div>
+      <div class="drawer-actions">
+        <button class="btn">保存为模板</button>
+        <button class="btn-accent">创建并运行</button>
+      </div>
+    </aside>
+  </body>
+</html>

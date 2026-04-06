@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Media Generation Workspace</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e7dbc9;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --blue: #2c5f98;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+        --font-mono: "IBM Plex Mono", "Cascadia Code", monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a { color: inherit; text-decoration: none; }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar, .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong { font-size: 18px; }
+      .mono { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+      .btn-row, .chip-row, .mode-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn, .btn-accent, .chip, .mode, .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn, .chip, .mode {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .mode.active {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .status.live { color: var(--teal); background: rgba(39, 104, 102, 0.11); }
+      .status.ok { color: var(--green); background: rgba(45, 108, 59, 0.11); }
+      .status.warn { color: var(--gold); background: rgba(141, 106, 29, 0.12); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 330px minmax(860px, 1fr) 360px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2, h3, h4, p { margin: 0; }
+
+      .stack, .grid, .lane, .timeline {
+        display: grid;
+        gap: 10px;
+      }
+
+      .brief-card, .scene-card, .queue-card, .asset-card, .agent-card, .drawer, .flow-card {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .brief-card strong, .scene-card strong, .queue-card strong, .asset-card strong, .agent-card strong, .drawer strong, .flow-card strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .brief-card p, .scene-card p, .queue-card p, .asset-card p, .agent-card p, .drawer p, .flow-card p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .scene-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .scene {
+        border-radius: 18px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .scene strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .scene span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .preview-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .preview {
+        height: 130px;
+        border-radius: 18px;
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        background:
+          linear-gradient(145deg, rgba(241, 221, 201, 0.7), rgba(219, 198, 176, 0.85)),
+          linear-gradient(180deg, rgba(255,255,255,0.4), transparent);
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Media Generation Workspace</strong>
+          <div class="mono">把脚本、分镜、素材、生成队列、GPU 节点和产物回流放在同一个工作区里，避免视频能力成为产品外插件。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-memory-knowledge-center.html">记忆 / 知识</a>
+          <a class="btn" href="ui-automation-builder.html">自动化</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+          <a class="btn" href="ui-mobile-remote-access.html">移动 / 远程</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div>
+          <div class="mode-row">
+            <div class="mode">Quick Generate</div>
+            <div class="mode">Image</div>
+            <div class="mode">Voice</div>
+            <div class="mode active">Pre-Production</div>
+            <div class="mode">Storyboard</div>
+            <div class="mode">Render Queue</div>
+            <div class="mode">Review</div>
+          </div>
+          <div class="mono" style="margin-top: 8px;">支持两种路径：一是项目式工作流，二是单次直接生成。你可以单独选某个厂商、某个模型、某个版本来出图、出视频、出配音。</div>
+        </div>
+        <div class="btn-row">
+          <div class="status.live">2 render jobs active</div>
+          <div class="status.ok">gpu node ready</div>
+          <div class="status.warn">1 prompt needs review</div>
+          <button class="btn-accent">创建视频项目</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="pane">
+          <p class="eyebrow">Project Brief</p>
+          <div class="stack">
+            <div class="brief-card">
+              <strong>项目目标</strong>
+              <p>生成一支 45 秒产品介绍短片，要求使用品牌知识库、既有文案风格和产品界面截图，最后产物回流主线程与知识库。</p>
+            </div>
+            <div class="brief-card">
+              <strong>RAG / 知识支持</strong>
+              <p>这里已经把你刚才问的那块接进来了。视频脚本和镜头设定可以引用 Knowledge Base 里的品牌手册、历史视频、产品说明和用户偏好。</p>
+            </div>
+            <div class="brief-card">
+              <strong>关联 Agent</strong>
+              <p>Script Agent 负责脚本，Shot Planner 负责分镜，Asset Scout 负责素材搜集，Video Director 负责提交生成与回收结果。</p>
+            </div>
+            <div class="brief-card">
+              <strong>单次生成模式</strong>
+              <p>如果你不想走完整项目，也可以直接切到 Quick Generate：选媒体类型、Provider、模型、版本和输出规格，立刻生成图片、视频或语音。</p>
+            </div>
+            <div class="brief-card">
+              <strong>关联节点</strong>
+              <p>媒体任务默认走 `media-gpu-02`，远程状态直接受 Remote / Keepalive Center 治理，不另起一套系统。</p>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane">
+          <p class="eyebrow">Storyboard Workspace</p>
+          <div class="grid">
+            <div class="flow-card">
+              <strong>工作流不是单次 prompt</strong>
+              <p>这里把视频生成拆成清晰阶段：Brief -> Script -> Shot Plan -> Asset Prep -> Render Queue -> Review -> Publish / Knowledge Writeback。</p>
+            </div>
+
+            <div class="scene-grid">
+              <div class="scene">
+                <strong>Scene 01 / Opening</strong>
+                <span>产品名出现，柔和暖色背景，3 秒建立品牌语气。</span>
+              </div>
+              <div class="scene">
+                <strong>Scene 02 / Workspace</strong>
+                <span>展示主工作台和 Team Board 的切换，强调多 Agent 协作和工作区一体化。</span>
+              </div>
+              <div class="scene">
+                <strong>Scene 03 / Knowledge</strong>
+                <span>展示会话提炼知识、自动化和远程节点联动，强化产品不是单纯聊天壳。</span>
+              </div>
+            </div>
+
+            <div class="preview-strip">
+              <div class="preview"></div>
+              <div class="preview"></div>
+              <div class="preview"></div>
+            </div>
+
+            <div class="timeline">
+              <div class="queue-card">
+                <strong>Quick Generate</strong>
+                <p>单次任务不必先建项目。适合“只想试某个模型版本出一张图”“直接让某个 TTS 模型配一段音”“单条 prompt 出一版视频”。</p>
+              </div>
+              <div class="queue-card">
+                <strong>脚本草案</strong>
+                <p>由 Script Agent 基于知识库与品牌记忆生成，用户可回看引用来源，避免凭空胡写。</p>
+              </div>
+              <div class="queue-card">
+                <strong>渲染队列</strong>
+                <p>每个镜头都是独立任务，可选择 Provider、模型、节点和重试策略，而不是把一切塞到一个超长 prompt 里。</p>
+              </div>
+              <div class="queue-card">
+                <strong>结果回流</strong>
+                <p>生成完成后自动形成产物记录、评审任务、知识条目候选，并可交给 Team Board 继续做版本 PK。</p>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <aside class="pane">
+          <p class="eyebrow">Generation Control</p>
+          <div class="stack">
+            <div class="agent-card">
+              <strong>Video Director</strong>
+              <p>负责整体流程编排和产物回收，默认绑定媒体专用 Provider，并可把失败任务送入自动化修复链路。</p>
+            </div>
+            <div class="agent-card">
+              <strong>Direct Media Run</strong>
+              <p>这不是只能靠 Agent 编排。你也可以绕过复杂工作流，直接按能力类型启动 `Image Run`、`Video Run`、`Voice Run`。</p>
+            </div>
+            <div class="agent-card">
+              <strong>Provider Stack</strong>
+              <p>Runway OAuth / Kling API / Vertex JSON / Local ComfyUI / ElevenLabs / Replicate / Fal 等都走 Provider Center，不在这里重复造配置。</p>
+            </div>
+            <div class="agent-card">
+              <strong>Artifacts</strong>
+              <p>视频草稿、分镜图、字幕稿、提示词版本、失败日志都统一进入 Artifact 系统，可被知识库再次索引。</p>
+            </div>
+          </div>
+
+          <div class="drawer" style="margin-top: 14px;">
+            <strong>Quick Generate / 新建 Render Job</strong>
+            <p>界面上直接体现多厂商、多模型、多版本、多节点、多阶段。既能走工作流，也能直接生成单个图片、视频或配音任务。</p>
+
+            <div class="field">
+              <label>媒体类型</label>
+              <div class="input">Video / Image / Voice</div>
+            </div>
+            <div class="field">
+              <label>Provider</label>
+              <div class="input">Runway / Kling / ElevenLabs / Fal / Local ComfyUI</div>
+            </div>
+            <div class="field">
+              <label>模型与版本</label>
+              <div class="input">Gen-4 / v1.3 / image-preview-0520 / tts-multilingual-v2</div>
+            </div>
+            <div class="field">
+              <label>Remote Node</label>
+              <div class="input">media-gpu-02 / standby media-gpu-03 / local runner</div>
+            </div>
+            <div class="field">
+              <label>Prompt Source</label>
+              <div class="input">Free Prompt / Storyboard Scene 02 / Brand KB / UI Screenshot Pack</div>
+            </div>
+            <div class="field">
+              <label>输出规格</label>
+              <div class="input">1080p 16:9 / 6s / image 4 variants / voice zh-CN female calm</div>
+            </div>
+            <div class="field">
+              <label>Failure Policy</label>
+              <div class="input">Retry 2x -> fallback provider -> create review task</div>
+            </div>
+            <div class="field">
+              <label>Writeback</label>
+              <div class="input">Artifact Store + Main Thread + Knowledge Draft</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>

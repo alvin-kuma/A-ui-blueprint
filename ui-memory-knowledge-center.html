@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Workbench - Memory & Knowledge Center</title>
+    <style>
+      :root {
+        --bg: #f6efe5;
+        --bg-deep: #e8ddca;
+        --panel: rgba(255, 251, 245, 0.9);
+        --panel-strong: rgba(255, 251, 245, 0.97);
+        --line: rgba(79, 57, 31, 0.12);
+        --text: #231a11;
+        --muted: #6f6356;
+        --accent: #bc5d36;
+        --accent-soft: rgba(188, 93, 54, 0.12);
+        --teal: #276866;
+        --green: #2d6c3b;
+        --gold: #8d6a1d;
+        --blue: #2c5f98;
+        --shadow: 0 24px 50px rgba(49, 31, 15, 0.11);
+        --radius-xl: 28px;
+        --radius-lg: 22px;
+        --radius-md: 16px;
+        --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(188, 93, 54, 0.14), transparent 26%),
+          radial-gradient(circle at right bottom, rgba(39, 104, 102, 0.11), transparent 26%),
+          linear-gradient(135deg, var(--bg), var(--bg-deep));
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 18px;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 14px;
+      }
+
+      .panel {
+        backdrop-filter: blur(16px);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .topbar,
+      .subbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+
+      .topbar strong {
+        font-size: 18px;
+      }
+
+      .mono {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .btn-row,
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn,
+      .btn-accent,
+      .chip,
+      .status {
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .btn,
+      .chip {
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .btn-accent {
+        border: none;
+        color: #fff8f2;
+        background: linear-gradient(145deg, #cb6b40, #a84d2a);
+      }
+
+      .status.ok {
+        color: var(--green);
+        background: rgba(45, 108, 59, 0.11);
+      }
+
+      .status.live {
+        color: var(--teal);
+        background: rgba(39, 104, 102, 0.11);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 340px;
+        gap: 14px;
+      }
+
+      .pane {
+        padding: 16px;
+        background: var(--panel-strong);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--muted);
+      }
+
+      h2,
+      h3,
+      h4,
+      p {
+        margin: 0;
+      }
+
+      .grid,
+      .stack,
+      .lane,
+      .flow {
+        display: grid;
+        gap: 10px;
+      }
+
+      .layer-card,
+      .flow-card,
+      .kb-card,
+      .memory-card,
+      .drawer {
+        border-radius: 20px;
+        padding: 14px;
+        background: rgba(246, 240, 231, 0.94);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+      }
+
+      .layer-card strong,
+      .flow-card strong,
+      .kb-card strong,
+      .memory-card strong,
+      .drawer strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .layer-card p,
+      .flow-card p,
+      .kb-card p,
+      .memory-card p,
+      .drawer p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .field label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .input {
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.82);
+        border: 1px solid rgba(79, 57, 31, 0.08);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel topbar">
+        <div>
+          <strong>Memory / Knowledge Center</strong>
+          <div class="mono">把 transcript、会话摘要、长期记忆、知识库明确拆开，吸收 Cherry 的分层、Claude 的文件式记忆和你要的“会话直接沉淀知识”能力。</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="ui-main-workbench-v2.html">主工作台</a>
+          <a class="btn" href="ui-team-board.html">Team Board</a>
+          <a class="btn" href="ui-provider-credentials.html">模型 / 认证</a>
+          <a class="btn" href="ui-agent-control-center.html">Agent 控制台</a>
+          <a class="btn" href="ui-automation-builder.html">自动化</a>
+          <a class="btn" href="ui-remote-keepalive-center.html">远程 / 保活</a>
+          <a class="btn" href="ui-settings-theme-system.html">主题 / 设置</a>
+          <a class="btn" href="ui-media-generation-workspace.html">媒体 / 视频</a>
+          <a class="btn" href="ui-publishing-share-center.html">发布 / 分享</a>
+        </div>
+      </section>
+
+      <section class="panel subbar">
+        <div class="chip-row">
+          <div class="chip">Transcript Store</div>
+          <div class="chip">Session Summary</div>
+          <div class="chip">Long-term Memory</div>
+          <div class="chip">Knowledge Base</div>
+          <div class="chip">Agent Notes</div>
+        </div>
+        <div class="btn-row">
+          <div class="status live">12 extraction jobs active</div>
+          <div class="status ok">memory sync healthy</div>
+          <button class="btn-accent">从当前会话提炼知识</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <section class="pane">
+          <p class="eyebrow">Memory Layers</p>
+          <div class="grid">
+            <div class="layer-card">
+              <strong>Transcript Store</strong>
+              <p>完整存档线程历史、工具调用、产物引用和 Agent 协作记录。它负责“存下来、能恢复、可重放”，不负责自动理解。</p>
+            </div>
+            <div class="layer-card">
+              <strong>Session Summary</strong>
+              <p>窗口变长后自动压缩，服务当前线程连续性。这一层更像 Codex / Claude 的上下文摘要，不等于真正长期记忆。</p>
+            </div>
+            <div class="layer-card">
+              <strong>Long-term Memory</strong>
+              <p>沉淀跨线程可复用的用户偏好、项目事实、工作约束和 Agent 经验。来源可以是自动提炼，也可以是手动确认。</p>
+            </div>
+            <div class="layer-card">
+              <strong>Knowledge Base</strong>
+              <p>承载导入文档、网页、产物、复盘和高价值会话。重点是可检索、可引用、可审核，不和 transcript 混在一起。</p>
+            </div>
+            <div class="layer-card">
+              <strong>Agent Notes</strong>
+              <p>保留某个 Agent 的私有工作备忘，比如 UI Agent 的布局规范、Video Agent 的镜头经验，避免污染全局记忆。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane">
+          <p class="eyebrow">Ingestion Flow</p>
+          <div class="flow">
+            <div class="flow-card">
+              <strong>会话 -> 摘要 -> 长期记忆</strong>
+              <p>把线程里稳定的偏好和项目事实提炼出来，进入长期记忆候选池，确认后写入正式库。</p>
+            </div>
+            <div class="flow-card">
+              <strong>会话 -> 知识库</strong>
+              <p>这就是你反复提到的需求：把某一段 session、某次错误修复、某个最终方案直接提炼成 KB 条目，而不是只留在聊天里。</p>
+            </div>
+            <div class="flow-card">
+              <strong>Team Board -> Decision Log</strong>
+              <p>多人协作看板的结论不会散掉，会生成结构化结论并自动推荐沉淀为知识。</p>
+            </div>
+            <div class="flow-card">
+              <strong>Artifact -> Knowledge Base</strong>
+              <p>代码 diff、设计稿、视频脚本、运行日志也都可以作为知识源，不止是聊天文本。</p>
+            </div>
+          </div>
+
+          <div class="lane" style="margin-top: 14px;">
+            <div class="kb-card">
+              <strong>借自 Cherry 的精华</strong>
+              <p>真正把知识库、记忆、会话、外部资料分层，不再只靠 SQLite 会话表硬顶一切。后面 OCR、视频说明、网页抓取都能自然接进来。</p>
+            </div>
+            <div class="kb-card">
+              <strong>借自 Claude 的精华</strong>
+              <p>记忆不全靠“黑盒向量库”，也保留清晰可读、可审计、可手工维护的项目记忆和 Agent Notes。</p>
+            </div>
+            <div class="kb-card">
+              <strong>借自 Zed 的精华</strong>
+              <p>线程不是一次性消耗品，而是可恢复、可追踪、可被再次引用的工作记录，这样编辑器、任务和 Agent 面板才能真正联动。</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="pane">
+          <p class="eyebrow">Extract To Knowledge</p>
+          <div class="drawer">
+            <strong>从会话提炼知识</strong>
+            <p>这是高频动作，必须在主工作台、Team Board、编辑页都能快速触发。这里展示它在中心页里的完整参数。</p>
+
+            <div class="field">
+              <label>来源</label>
+              <div class="input">Thread #2061 / UI 架构讨论</div>
+            </div>
+            <div class="field">
+              <label>提炼模式</label>
+              <div class="input">KB Entry + Long-term Memory Candidate</div>
+            </div>
+            <div class="field">
+              <label>切分策略</label>
+              <div class="input">按结论 / 决策 / 风险 / 后续动作切分</div>
+            </div>
+            <div class="field">
+              <label>写入目标</label>
+              <div class="input">Product KB / UI Patterns / Agent Rules</div>
+            </div>
+            <div class="field">
+              <label>审核流</label>
+              <div class="input">Knowledge Agent draft -> Lead Agent confirm -> save</div>
+            </div>
+          </div>
+
+          <div class="stack" style="margin-top: 14px;">
+            <div class="memory-card">
+              <strong>为什么要单独成页</strong>
+              <p>因为这套分层如果不在 UI 上提前摆清楚，后期 transcript、摘要、长期记忆、知识库就会再次混成一锅，越做越难拆。</p>
+            </div>
+            <div class="memory-card">
+              <strong>和主线程的关系</strong>
+              <p>主线程只负责做事，这一页负责沉淀、检索、审核和治理。这样线程不会越来越重，知识系统也不会越来越脏。</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </body>
+</html>
